@@ -12,6 +12,7 @@
   ─ 数据分色:分数 100→0 与屎山 1000→0 一律走「蓝→深红」8 段热力(质量越好越蓝)
   ─ 用法:智能体按 评分引擎.md 跑出数据+判断后,只改下方 CARD 对象(在 CARD-START / CARD-END 锚之间·用锚定位勿文本搜索)
           不碰 CSS/版式。网页可切 2 主题 + 一键导出 PNG。接口见 standards/06-卡片参数接口.md
+  🧭 入口指针:评分必须从工具仓根的 评分引擎.md 开始执行——本文件只是出卡模板,不可单独作为评分入口。
   ─ 待办(单独任务):段位徽章 1–7 级「由简到繁·淡单色→绚烂多色」视觉设计(当前为占位六边形)
   ════════════════════════════════════════════════════════════════════
 -->
@@ -214,7 +215,7 @@ const CARD = {
   ],
   persona: {
     glyph: "🐉",
-    title: "重装·偏科驯龙师【半成品】·命名考据党",
+    title: "重装·老练·驯龙师【半成品】·命名考据党·薄甲上阵",
     quote: "你给 AI 驯了条 <b>712 文件 / 6.7 万行</b>的企业级工作流龙——<b>31 节点</b>数据化规则引擎、69 实体、<b>173 条规则全搬进数据层</b>,野心扎实。命名近乎满分(<b>95</b>)、3 万行测试码压着;只是它在错误处理(<b>81 处宽泛 catch</b>)、<b>26% 重复行</b>、几个上帝文件上偏了科。差的不是格局是收口——补上 <b>CI/部署的上线证据(现在零)</b>,从「独当一面」升「驾轻就熟」稳稳的。",
   },
   shit: {
@@ -270,7 +271,7 @@ function validateCARD(){
   NUM(c.shit&&c.shit.maxIndex,0,1000,"shit.maxIndex");
   STR(c.shit&&c.shit.file,80,"shit.file"); STR(c.shit&&c.shit.note,48,"shit.note");
   // ③ 半自主(锚定 + 长度 + 受控词库)
-  STR(c.persona&&c.persona.title,28,"persona.title");
+  STR(c.persona&&c.persona.title,36,"persona.title");
   if(c.persona&&c.persona.glyph&&!MOUNTS.includes(c.persona.glyph)) E.push(`persona.glyph「${c.persona.glyph}」不在坐骑集(${MOUNTS.join(" ")})`);
   const q=String((c.persona&&c.persona.quote)||"").replace(/<[^>]+>/g,""), ql=L(q);
   if(ql<60||ql>240) E.push(`persona.quote 长度 ${ql}(应 60–240 字)`);
@@ -517,7 +518,9 @@ document.querySelectorAll(".swatch").forEach(s=>s.addEventListener("click",()=>s
 async function cardToDataURL(){
   const node=document.getElementById("card"), theme=document.documentElement.dataset.theme;
   const w=node.offsetWidth,h=node.offsetHeight,pad=30,scale=3;
-  const css=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules).map(r=>r.cssText)}catch(e){return[]}}).join("\n");
+  /* SVG 静态光栅化停在动画第 0 帧(入场动画 0%=opacity:0 → 徽章导出隐形)→ 导出副本关动画回基础样式 */
+  const css=Array.from(document.styleSheets).flatMap(s=>{try{return Array.from(s.cssRules).map(r=>r.cssText)}catch(e){return[]}}).join("\n")
+    +"\n*,*::before,*::after{animation:none!important;transition:none!important}";
   const bg=getComputedStyle(node).getPropertyValue("--bg")||"#000";
   const xml=new XMLSerializer().serializeToString(node);
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w+pad*2}" height="${h+pad*2}"><foreignObject x="${pad}" y="${pad}" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" data-theme="${theme}"><style>${css}</style>${xml}</div></foreignObject></svg>`;
